@@ -1,0 +1,295 @@
+<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0" name="viewport"><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"></head><body class="bg-background text-on-surface min-h-screen flex flex-col relative overflow-x-hidden font-body-md text-body-md">
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="TopNavBar-bg TopNavBar-shape TopNavBar-sep TopNavBar-shadow TopNavBar-layout">
+<div class="flex items-center gap-4">
+<span class="TopNavBar-logo">AeroAI</span>
+<span class="bg-surface-variant border border-outline-variant px-3 py-1 rounded-full text-xs font-medium text-on-surface-variant hidden sm:inline-block">Powered by Groq + Gemini</span>
+</div>
+<nav class="hidden md:flex items-center gap-8 font-body-md text-body-md">
+<a class="TopNavBar-active text-secondary border-secondary" href="#">Explore</a>
+<a class="TopNavBar-inactive" href="#">Trips</a>
+<a class="TopNavBar-inactive" href="#">Concierge</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="TopNavBar-inactive hidden sm:block">Sign In</button>
+<button class="bg-primary text-on-primary px-6 py-2 rounded-full font-medium border border-outline TopNavBar-interaction border-tertiary">Plan New Trip</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pt-32 pb-24 px-margin-mobile md:px-margin-desktop flex flex-col items-center justify-center relative z-10 w-full max-w-max-width mx-auto">
+<!-- Hero Section -->
+<div class="text-center mb-12 max-w-3xl fade-in">
+<h1 class="font-display text-display mb-4 text-on-surface">Plan Your Next Adventure with AI</h1>
+<p class="text-on-surface-variant font-headline-md text-headline-md">Describe your dream trip, and let our intelligent agents orchestrate the perfect itinerary, budget, and logistics in seconds.</p>
+</div>
+<!-- Input Card -->
+<div class="glass-panel rounded-xl p-gutter w-full max-w-4xl fade-in" id="input-container">
+<div class="mb-4">
+<textarea class="w-full bg-surface-container border border-outline-variant rounded-lg p-4 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all resize-none font-body-md text-body-md placeholder-on-surface-variant" id="trip-input" placeholder="E.g., I want to spend 7 days in Tokyo focusing on street food and modern art, traveling in mid-October with a medium budget..." rows="4"></textarea>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<button class="chip-btn px-4 py-2 rounded-full border border-outline-variant bg-surface hover:bg-surface-variant transition-colors text-sm text-on-surface-variant flex items-center gap-2 hover:border-secondary">
+<span class="material-symbols-outlined text-[18px]">flight_takeoff</span> 7 days in Tokyo
+                </button>
+<button class="chip-btn px-4 py-2 rounded-full border border-outline-variant bg-surface hover:bg-surface-variant transition-colors text-sm text-on-surface-variant flex items-center gap-2 hover:border-secondary">
+<span class="material-symbols-outlined text-[18px]">account_balance</span> Weekend in Paris
+                </button>
+<button class="chip-btn px-4 py-2 rounded-full border border-outline-variant bg-surface hover:bg-surface-variant transition-colors text-sm text-on-surface-variant flex items-center gap-2 hover:border-secondary">
+<span class="material-symbols-outlined text-[18px]">landscape</span> Patagonia hiking trip
+                </button>
+</div>
+<div class="flex justify-end">
+<button class="bg-primary text-on-primary border border-outline px-8 py-3 rounded-lg font-semibold flex items-center gap-2 hover:bg-primary/90 transition-all active:scale-95 border-t-2 border-t-tertiary" id="plan-btn">
+<span class="material-symbols-outlined">auto_awesome</span> Plan Trip
+                </button>
+</div>
+</div>
+<!-- Loading / Stepper State (Initially Hidden) -->
+<div class="hidden w-full max-w-4xl mt-12" id="loading-state">
+<div class="glass-panel rounded-xl p-8 relative overflow-hidden">
+<h3 class="font-headline-md text-headline-md mb-8 text-center text-on-surface">AI Agents Orchestrating Your Trip...</h3>
+<div class="flex justify-between items-center relative">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-surface-variant -z-10 rounded-full">
+<div class="h-full bg-primary w-0 transition-all duration-500 rounded-full" id="progress-bar"></div>
+</div>
+<!-- Steps -->
+<div class="step flex flex-col items-center gap-2 relative z-10" data-step="1">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold transition-all border border-outline">1</div>
+<span class="text-sm font-medium text-on-surface">Orchestrator</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="2">
+<div class="w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold transition-all border border-outline-variant">2</div>
+<span class="text-sm font-medium text-on-surface-variant">Research</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="3">
+<div class="w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold transition-all border border-outline-variant">3</div>
+<span class="text-sm font-medium text-on-surface-variant">Logistics</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="4">
+<div class="w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold transition-all border border-outline-variant">4</div>
+<span class="text-sm font-medium text-on-surface-variant">Review</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Results Area (Initially Hidden) -->
+<div class="hidden w-full max-w-max-width mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6" id="results-area">
+<!-- Left Column: Itinerary -->
+<div class="lg:col-span-2 flex flex-col gap-6">
+<!-- Itinerary Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in relative">
+<button class="absolute top-6 right-6 text-on-surface-variant hover:text-on-surface transition-colors flex items-center gap-1 text-sm bg-surface-variant px-3 py-1.5 rounded-md border border-outline-variant hover:bg-outline-variant">
+<span class="material-symbols-outlined text-[18px]">content_copy</span> Copy
+                    </button>
+<h2 class="font-headline-lg text-headline-lg mb-6 flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary">map</span> 
+                        Tokyo Explorer Itinerary
+                    </h2>
+<!-- Day Tabs -->
+<div class="flex gap-2 mb-6 border-b border-outline-variant pb-2 overflow-x-auto scrollbar-hide">
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-primary text-primary font-medium whitespace-nowrap">Day 1</button>
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap">Day 2</button>
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap">Day 3</button>
+</div>
+<!-- Day Content -->
+<div class="space-y-6">
+<div class="flex gap-4">
+<div class="w-20 shrink-0 text-right text-primary-fixed-dim font-medium pt-1">09:00 AM</div>
+<div class="w-px bg-outline-variant relative">
+<div class="absolute top-2 -left-1.5 w-3 h-3 rounded-full bg-primary border border-outline"></div>
+</div>
+<div class="pb-6">
+<h4 class="font-headline-md text-headline-md mb-1 text-on-surface">Tsukiji Outer Market</h4>
+<p class="text-on-surface-variant text-sm mb-3">Start the day with fresh sushi and street food. Recommended: Tamagoyaki (rolled omelet).</p>
+<div class="flex gap-2">
+<span class="text-xs px-2 py-1 bg-surface-container rounded-md border border-outline-variant text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">restaurant</span> Food</span>
+</div>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="w-20 shrink-0 text-right text-primary-fixed-dim font-medium pt-1">01:00 PM</div>
+<div class="w-px bg-outline-variant relative">
+<div class="absolute top-2 -left-1.5 w-3 h-3 rounded-full bg-primary border border-outline"></div>
+</div>
+<div class="pb-6">
+<h4 class="font-headline-md text-headline-md mb-1 text-on-surface">teamLab Planets</h4>
+<p class="text-on-surface-variant text-sm mb-3">Immersive digital art museum. Book tickets in advance.</p>
+<div class="flex gap-2">
+<span class="text-xs px-2 py-1 bg-surface-container rounded-md border border-outline-variant text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">palette</span> Art</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Budget & Review -->
+<div class="flex flex-col gap-6">
+<!-- Review Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in relative overflow-hidden">
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-headline-md text-headline-md flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-secondary">verified</span> Agent Review
+                        </h3>
+<span class="bg-surface-variant text-on-surface border border-outline-variant px-2 py-1 rounded text-xs font-bold tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> APPROVED
+                        </span>
+</div>
+<p class="text-sm text-on-surface-variant italic border-l-2 border-secondary pl-3">
+                        "The proposed itinerary is highly feasible. Travel times between Tsukiji and Toyosu (teamLab) are optimal. Budget estimates align well with current Tokyo pricing for mid-tier experiences."
+                    </p>
+<div class="mt-4 flex items-center gap-2 text-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">psychology</span> Powered by Gemini 1.5 Pro
+                    </div>
+</div>
+<!-- Budget Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in">
+<h3 class="font-headline-md text-headline-md mb-6 flex items-center gap-2 text-on-surface">
+<span class="material-symbols-outlined text-primary">account_balance_wallet</span> Estimated Budget
+                    </h3>
+<!-- Animated Bar Chart (CSS based) -->
+<div class="h-4 w-full bg-surface-variant rounded-full overflow-hidden flex mb-6 shadow-inner">
+<div class="h-full bg-primary w-0 transition-all duration-1000 ease-out" style="width: 45%" title="Flights"></div>
+<div class="h-full bg-secondary w-0 transition-all duration-1000 ease-out delay-100" style="width: 30%" title="Accommodation"></div>
+<div class="h-full bg-tertiary w-0 transition-all duration-1000 ease-out delay-200" style="width: 25%" title="Food &amp; Activities"></div>
+</div>
+<!-- Breakdown Table -->
+<div class="space-y-3">
+<div class="flex justify-between items-center text-sm border-b border-outline-variant pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-primary"></span> Flights</div>
+<div class="font-medium text-on-surface">$1,200</div>
+</div>
+<div class="flex justify-between items-center text-sm border-b border-outline-variant pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-secondary"></span> Accommodation</div>
+<div class="font-medium text-on-surface">$800</div>
+</div>
+<div class="flex justify-between items-center text-sm border-b border-outline-variant pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-tertiary"></span> Food &amp; Activities</div>
+<div class="font-medium text-on-surface">$650</div>
+</div>
+<div class="flex justify-between items-center font-bold text-on-surface pt-2">
+<div class="">Total Est.</div>
+<div class="">$2,650</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Error Card (Template) -->
+<div class="hidden w-full max-w-md mt-12 glass-panel border-error/50 rounded-xl p-6 bg-surface-variant" id="error-card">
+<div class="flex items-center gap-3 text-error mb-2">
+<span class="material-symbols-outlined">error</span>
+<h3 class="font-headline-md text-headline-md">Planning Failed</h3>
+</div>
+<p class="text-sm text-on-error-container" id="error-msg">Unable to connect to the planning service. Please try again.</p>
+<button class="mt-4 px-4 py-2 bg-surface rounded-md text-sm border border-outline hover:bg-surface-variant transition-colors" onclick="document.getElementById('error-card').classList.add('hidden')">Dismiss</button>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="Footer-bg Footer-shape Footer-sep Footer-layout mt-auto relative z-10">
+<div class="Footer-logo">AeroAI Planner</div>
+<div class="Footer-typography Footer-color">© 2024 AeroAI Planner. Powered by Groq + Gemini.</div>
+<div class="flex gap-6 Footer-typography">
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Privacy Policy</a>
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Terms of Service</a>
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Support</a>
+</div>
+</footer>
+<script class="">
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('trip-input');
+            const planBtn = document.getElementById('plan-btn');
+            const inputContainer = document.getElementById('input-container');
+            const loadingState = document.getElementById('loading-state');
+            const resultsArea = document.getElementById('results-area');
+            const errorCard = document.getElementById('error-card');
+            const chips = document.querySelectorAll('.chip-btn');
+
+            // Chip click handler
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    input.value = chip.textContent.trim();
+                });
+            });
+
+            // Simulate API Call & Stepper Animation
+            planBtn.addEventListener('click', async () => {
+                if (!input.value.trim()) {
+                    inputContainer.classList.remove('shake');
+                    void inputContainer.offsetWidth; // trigger reflow
+                    inputContainer.classList.add('shake');
+                    input.focus();
+                    return;
+                }
+
+                // Hide results/errors, show loading
+                resultsArea.classList.add('hidden');
+                errorCard.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                
+                // Reset stepper
+                const steps = document.querySelectorAll('.step');
+                const progressBar = document.getElementById('progress-bar');
+                progressBar.style.width = '0%';
+                
+                steps.forEach((step, index) => {
+                    const icon = step.querySelector('div');
+                    if (index === 0) {
+                        step.classList.remove('opacity-50');
+                        icon.className = 'w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold transition-all border border-outline';
+                    } else {
+                        step.classList.add('opacity-50');
+                        icon.className = 'w-10 h-10 rounded-full bg-surface-variant text-on-surface-variant flex items-center justify-center font-bold transition-all border border-outline-variant';
+                    }
+                });
+
+                // Simulate steps progression
+                const delay = ms => new Promise(res => setTimeout(res, ms));
+                
+                try {
+                    // Step 1: Orchestrator (already active)
+                    await delay(800);
+                    
+                    // Step 2: Research
+                    progressBar.style.width = '33%';
+                    steps[1].classList.remove('opacity-50');
+                    steps[1].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold transition-all border border-outline';
+                    await delay(1000);
+
+                    // Step 3: Logistics
+                    progressBar.style.width = '66%';
+                    steps[2].classList.remove('opacity-50');
+                    steps[2].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold transition-all border border-outline';
+                    await delay(1000);
+
+                    // Step 4: Review
+                    progressBar.style.width = '100%';
+                    steps[3].classList.remove('opacity-50');
+                    steps[3].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center font-bold transition-all border border-outline';
+                    
+                    // Simulated API Call
+                    /*
+                    const response = await fetch('http://localhost:8000/plan', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: input.value })
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    */
+                    
+                    await delay(500); // Wait for final step animation
+                    
+                    // Show Results
+                    loadingState.classList.add('hidden');
+                    resultsArea.classList.remove('hidden');
+
+                    // Trigger chart animations (hacky way to re-trigger css transitions)
+                    const chartBars = document.querySelectorAll('.bg-surface-variant > div');
+                    chartBars.forEach(bar => {
+                        const w = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => bar.style.width = w, 100);
+                    });
+
+
+                }</script></body></html>

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AeroAI Planner</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#33394c",
+                        "on-error-container": "#ffdad6",
+                        "surface": "#0c1324",
+                        "on-primary-fixed-variant": "#005047",
+                        "tertiary-fixed": "#e1e0ff",
+                        "secondary-container": "#6f00be",
+                        "surface-container-highest": "#2e3447",
+                        "surface-container-low": "#151b2d",
+                        "inverse-surface": "#dce1fb",
+                        "surface-dim": "#0c1324",
+                        "surface-tint": "#3cddc7",
+                        "on-tertiary-container": "#3636c4",
+                        "primary-container": "#2dd4bf",
+                        "on-secondary": "#490080",
+                        "on-tertiary-fixed-variant": "#2f2ebe",
+                        "inverse-on-surface": "#2a3043",
+                        "background": "#0c1324",
+                        "error": "#ffb4ab",
+                        "tertiary-container": "#b6b8ff",
+                        "tertiary": "#d7d6ff",
+                        "on-primary-fixed": "#00201c",
+                        "on-error": "#690005",
+                        "error-container": "#93000a",
+                        "on-background": "#dce1fb",
+                        "primary": "#57f1db",
+                        "outline": "#859490",
+                        "on-secondary-fixed": "#2c0051",
+                        "surface-variant": "#2e3447",
+                        "surface-container-lowest": "#070d1f",
+                        "on-tertiary-fixed": "#07006c",
+                        "secondary-fixed-dim": "#ddb7ff",
+                        "on-surface-variant": "#bacac5",
+                        "on-primary": "#003731",
+                        "outline-variant": "#3c4a46",
+                        "primary-fixed": "#62fae3",
+                        "surface-container-high": "#23293c",
+                        "secondary-fixed": "#f0dbff",
+                        "on-secondary-fixed-variant": "#6900b3",
+                        "secondary": "#ddb7ff",
+                        "tertiary-fixed-dim": "#c0c1ff",
+                        "on-tertiary": "#1000a9",
+                        "surface-container": "#191f31",
+                        "inverse-primary": "#006b5f",
+                        "primary-fixed-dim": "#3cddc7",
+                        "on-primary-container": "#00574d",
+                        "on-surface": "#dce1fb",
+                        "on-secondary-container": "#d6a9ff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "container-max": "1440px",
+                        "unit": "4px",
+                        "margin-desktop": "64px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "title-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "label-sm": ["Geist"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "title-md": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Geist:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-panel {
+            background: rgba(12, 19, 36, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.05) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite linear;
+        }
+        @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+        .shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Shared Components Styles */
+        .TopNavBar-bg { @apply bg-surface/80 dark:bg-surface/80 backdrop-blur-xl; }
+        .TopNavBar-primary-color { @apply text-primary; }
+        .TopNavBar-typography { @apply font-title-md text-title-md; }
+        .TopNavBar-logo { @apply font-display-lg text-display-lg bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent; }
+        .TopNavBar-shape { @apply w-full top-0; }
+        .TopNavBar-sep { @apply border-b border-white/10; }
+        .TopNavBar-shadow { @apply shadow-[0_0_20px_rgba(45,212,191,0.1)]; }
+        .TopNavBar-active { @apply text-primary font-bold border-b-2 border-primary pb-1; }
+        .TopNavBar-inactive { @apply text-on-surface-variant hover:text-on-surface transition-colors; }
+        .TopNavBar-hover { @apply hover:bg-white/5 transition-all duration-300; }
+        .TopNavBar-interaction { @apply active:scale-95 transition-transform; }
+        .TopNavBar-layout { @apply flex justify-between items-center px-margin-desktop h-20 w-full fixed top-0 z-50; }
+
+        .Footer-bg { @apply bg-surface-container-lowest; }
+        .Footer-color { @apply text-on-surface-variant; }
+        .Footer-typography { @apply font-label-sm text-label-sm; }
+        .Footer-logo { @apply font-label-sm text-label-sm font-bold text-primary; }
+        .Footer-shape { @apply w-full bottom-0; }
+        .Footer-sep { @apply border-t border-white/5; }
+        .Footer-active { @apply text-primary; }
+        .Footer-inactive { @apply text-on-surface-variant hover:text-on-surface; }
+        .Footer-hover { @apply hover:underline; }
+        .Footer-interaction { @apply opacity-80 hover:opacity-100; }
+        .Footer-layout { @apply w-full py-8 px-margin-desktop flex flex-col md:flex-row justify-between items-center gap-4; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col relative overflow-x-hidden font-body-md text-body-md">
+<!-- Background Animation -->
+<!-- STITCH_SHADER_START:ANIMATION_3 class="fixed inset-0 w-full h-full -z-10 opacity-60" -->
+<div class="fixed inset-0 w-full h-full -z-10 opacity-60" style="display:block;">
+<canvas id="shader-canvas-ANIMATION_3" style="display:block;width:100%;height:100%"></canvas>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas-ANIMATION_3');
+
+  // Sync the WebGL drawing-buffer size with the CSS-driven layout size.
+  // This fires on initial layout and whenever the element is resized.
+  function syncSize() {
+    const w = canvas.clientWidth  || 1280;
+    const h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width  = w;
+      canvas.height = h;
+    }
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncSize).observe(canvas);
+  }
+  syncSize();
+
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position;
+varying vec2 v_texCoord;
+void main() {
+  v_texCoord = a_position * 0.5 + 0.5;
+  gl_Position = vec4(a_position, 0.0, 1.0);
+}`;
+  const fs = `precision highp float;
+uniform float u_time;
+uniform vec2 u_resolution;
+
+void main() {
+    vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+    float noise = sin(uv.x * 10.0 + u_time * 0.5) * cos(uv.y * 10.0 + u_time * 0.5);
+    vec3 color1 = vec3(0.007, 0.027, 0.09); // Dark Navy
+    vec3 color2 = vec3(0.176, 0.831, 0.749); // Teal
+    vec3 color3 = vec3(0.659, 0.333, 0.969); // Purple
+    
+    vec3 color = mix(color1, color2, uv.y + noise * 0.1);
+    color = mix(color, color3, uv.x + noise * 0.1);
+    
+    gl_FragColor = vec4(color * 0.4, 1.0);
+}`;
+  function cs(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos);
+  gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+
+  // u_mouse is in pixel coordinates matching u_resolution (ShaderToy convention).
+  // Shaders that need normalized coords should use: u_mouse / u_resolution.
+  let mouse = { x: canvas.width / 2, y: canvas.height / 2 };
+  window.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width && rect.height) {
+      const nx = (event.clientX - rect.left) / rect.width;
+      const ny = 1.0 - (event.clientY - rect.top) / rect.height;
+      mouse.x = nx * canvas.width;
+      mouse.y = ny * canvas.height;
+    }
+  });
+
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    if (uMouse) gl.uniform2f(uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+</div>
+<!-- STITCH_SHADER_END:ANIMATION_3 -->
+<!-- Top Navigation Bar (Shared Component) -->
+<header class="TopNavBar-bg TopNavBar-shape TopNavBar-sep TopNavBar-shadow TopNavBar-layout">
+<div class="flex items-center gap-4">
+<span class="TopNavBar-logo">AeroAI</span>
+<span class="bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-medium text-on-surface-variant backdrop-blur-md hidden sm:inline-block">Powered by Groq + Gemini</span>
+</div>
+<nav class="hidden md:flex items-center gap-8 TopNavBar-typography">
+<a class="TopNavBar-active" href="#">Explore</a>
+<a class="TopNavBar-inactive" href="#">Trips</a>
+<a class="TopNavBar-inactive" href="#">Concierge</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="TopNavBar-inactive hidden sm:block">Sign In</button>
+<button class="bg-gradient-to-r from-primary-container to-secondary-container text-white px-6 py-2 rounded-full font-medium TopNavBar-interaction shadow-[0_0_15px_rgba(45,212,191,0.3)]">Plan New Trip</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-grow pt-32 pb-24 px-margin-mobile md:px-margin-desktop flex flex-col items-center justify-center relative z-10 w-full max-w-container-max mx-auto">
+<!-- Hero Section -->
+<div class="text-center mb-12 max-w-3xl fade-in">
+<h1 class="font-display-lg text-display-lg mb-4 text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70">Plan Your Next Adventure with AI</h1>
+<p class="text-on-surface-variant font-title-md text-title-md">Describe your dream trip, and let our intelligent agents orchestrate the perfect itinerary, budget, and logistics in seconds.</p>
+</div>
+<!-- Input Card -->
+<div class="glass-panel rounded-xl p-gutter w-full max-w-4xl fade-in" id="input-container">
+<div class="mb-4">
+<textarea class="w-full bg-surface-container/50 border border-white/10 rounded-lg p-4 text-on-surface focus:outline-none focus:border-primary-container focus:ring-1 focus:ring-primary-container transition-all resize-none font-body-md text-body-md placeholder-on-surface-variant/50" id="trip-input" placeholder="E.g., I want to spend 7 days in Tokyo focusing on street food and modern art, traveling in mid-October with a medium budget..." rows="4"></textarea>
+</div>
+<div class="flex flex-wrap gap-2 mb-6">
+<button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">flight_takeoff</span> 7 days in Tokyo
+                </button>
+<button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">account_balance</span> Weekend in Paris
+                </button>
+<button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 transition-colors text-sm text-on-surface-variant flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">landscape</span> Patagonia hiking trip
+                </button>
+</div>
+<div class="flex justify-end">
+<button class="bg-gradient-to-r from-teal-500 to-purple-600 text-white px-8 py-3 rounded-lg font-semibold flex items-center gap-2 hover:shadow-[0_0_20px_rgba(45,212,191,0.4)] transition-all active:scale-95" id="plan-btn">
+<span class="material-symbols-outlined">auto_awesome</span> Plan Trip
+                </button>
+</div>
+</div>
+<!-- Loading / Stepper State (Initially Hidden) -->
+<div class="hidden w-full max-w-4xl mt-12" id="loading-state">
+<div class="glass-panel rounded-xl p-8 relative overflow-hidden">
+<div class="shimmer absolute inset-0 -z-10 opacity-20"></div>
+<h3 class="font-title-md text-title-md mb-8 text-center text-primary-container">AI Agents Orchestrating Your Trip...</h3>
+<div class="flex justify-between items-center relative">
+<div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-surface-container-highest -z-10 rounded-full">
+<div class="h-full bg-gradient-to-r from-primary-container to-secondary-container w-0 transition-all duration-500 rounded-full" id="progress-bar"></div>
+</div>
+<!-- Steps -->
+<div class="step flex flex-col items-center gap-2 relative z-10" data-step="1">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-[0_0_15px_rgba(45,212,191,0.5)] transition-all">1</div>
+<span class="text-sm font-medium text-on-surface">Orchestrator</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="2">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all">2</div>
+<span class="text-sm font-medium text-on-surface-variant">Research</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all">3</div>
+<span class="text-sm font-medium text-on-surface-variant">Logistics</span>
+</div>
+<div class="step flex flex-col items-center gap-2 relative z-10 opacity-50" data-step="4">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all">4</div>
+<span class="text-sm font-medium text-on-surface-variant">Review</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Results Area (Initially Hidden) -->
+<div class="hidden w-full max-w-container-max mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6" id="results-area">
+<!-- Left Column: Itinerary -->
+<div class="lg:col-span-2 flex flex-col gap-6">
+<!-- Itinerary Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in relative">
+<button class="absolute top-6 right-6 text-on-surface-variant hover:text-primary-container transition-colors flex items-center gap-1 text-sm bg-white/5 px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/10">
+<span class="material-symbols-outlined text-[18px]">content_copy</span> Copy
+                    </button>
+<h2 class="font-headline-lg text-headline-lg mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">map</span> 
+                        Tokyo Explorer Itinerary
+                    </h2>
+<!-- Day Tabs -->
+<div class="flex gap-2 mb-6 border-b border-white/10 pb-2 overflow-x-auto scrollbar-hide">
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-primary-container text-primary-container font-medium whitespace-nowrap">Day 1</button>
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap">Day 2</button>
+<button class="px-4 py-2 rounded-t-lg border-b-2 border-transparent text-on-surface-variant hover:text-on-surface whitespace-nowrap">Day 3</button>
+</div>
+<!-- Day Content -->
+<div class="space-y-6">
+<div class="flex gap-4">
+<div class="w-20 shrink-0 text-right text-primary-fixed-dim font-medium pt-1">09:00 AM</div>
+<div class="w-px bg-white/10 relative">
+<div class="absolute top-2 -left-1.5 w-3 h-3 rounded-full bg-primary-container shadow-[0_0_10px_rgba(45,212,191,0.5)]"></div>
+</div>
+<div class="pb-6">
+<h4 class="font-title-md text-title-md mb-1">Tsukiji Outer Market</h4>
+<p class="text-on-surface-variant text-sm mb-3">Start the day with fresh sushi and street food. Recommended: Tamagoyaki (rolled omelet).</p>
+<div class="flex gap-2">
+<span class="text-xs px-2 py-1 bg-surface-container rounded-md border border-white/5 text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">restaurant</span> Food</span>
+</div>
+</div>
+</div>
+<div class="flex gap-4">
+<div class="w-20 shrink-0 text-right text-primary-fixed-dim font-medium pt-1">01:00 PM</div>
+<div class="w-px bg-white/10 relative">
+<div class="absolute top-2 -left-1.5 w-3 h-3 rounded-full bg-primary-container shadow-[0_0_10px_rgba(45,212,191,0.5)]"></div>
+</div>
+<div class="pb-6">
+<h4 class="font-title-md text-title-md mb-1">teamLab Planets</h4>
+<p class="text-on-surface-variant text-sm mb-3">Immersive digital art museum. Book tickets in advance.</p>
+<div class="flex gap-2">
+<span class="text-xs px-2 py-1 bg-surface-container rounded-md border border-white/5 text-on-surface-variant flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">palette</span> Art</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Budget & Review -->
+<div class="flex flex-col gap-6">
+<!-- Review Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in relative overflow-hidden">
+<div class="absolute top-0 right-0 bg-gradient-to-bl from-emerald-500/20 to-transparent w-32 h-32 -z-10"></div>
+<div class="flex justify-between items-start mb-4">
+<h3 class="font-title-md text-title-md flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-fixed">verified</span> Agent Review
+                        </h3>
+<span class="bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-1 rounded text-xs font-bold tracking-wider flex items-center gap-1 shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> APPROVED
+                        </span>
+</div>
+<p class="text-sm text-on-surface-variant italic border-l-2 border-secondary-container pl-3">
+                        "The proposed itinerary is highly feasible. Travel times between Tsukiji and Toyosu (teamLab) are optimal. Budget estimates align well with current Tokyo pricing for mid-tier experiences."
+                    </p>
+<div class="mt-4 flex items-center gap-2 text-xs text-on-surface-variant/70">
+<span class="material-symbols-outlined text-[16px]">psychology</span> Powered by Gemini 1.5 Pro
+                    </div>
+</div>
+<!-- Budget Card -->
+<div class="glass-panel rounded-xl p-gutter fade-in">
+<h3 class="font-title-md text-title-md mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary-container">account_balance_wallet</span> Estimated Budget
+                    </h3>
+<!-- Animated Bar Chart (CSS based) -->
+<div class="h-4 w-full bg-surface-container-highest rounded-full overflow-hidden flex mb-6 shadow-inner">
+<div class="h-full bg-teal-500 w-0 transition-all duration-1000 ease-out" style="width: 45%" title="Flights"></div>
+<div class="h-full bg-purple-500 w-0 transition-all duration-1000 ease-out delay-100" style="width: 30%" title="Accommodation"></div>
+<div class="h-full bg-blue-500 w-0 transition-all duration-1000 ease-out delay-200" style="width: 25%" title="Food &amp; Activities"></div>
+</div>
+<!-- Breakdown Table -->
+<div class="space-y-3">
+<div class="flex justify-between items-center text-sm border-b border-white/5 pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-teal-500"></span> Flights</div>
+<div class="font-medium">$1,200</div>
+</div>
+<div class="flex justify-between items-center text-sm border-b border-white/5 pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-purple-500"></span> Accommodation</div>
+<div class="font-medium">$800</div>
+</div>
+<div class="flex justify-between items-center text-sm border-b border-white/5 pb-2">
+<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-blue-500"></span> Food &amp; Activities</div>
+<div class="font-medium">$650</div>
+</div>
+<div class="flex justify-between items-center font-bold text-primary-container pt-2">
+<div>Total Est.</div>
+<div>$2,650</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Error Card (Template) -->
+<div class="hidden w-full max-w-md mt-12 glass-panel border-error/50 rounded-xl p-6 bg-error-container/10" id="error-card">
+<div class="flex items-center gap-3 text-error mb-2">
+<span class="material-symbols-outlined">error</span>
+<h3 class="font-title-md text-title-md">Planning Failed</h3>
+</div>
+<p class="text-sm text-on-error-container" id="error-msg">Unable to connect to the planning service. Please try again.</p>
+<button class="mt-4 px-4 py-2 bg-surface-container rounded-md text-sm border border-white/10 hover:bg-white/5 transition-colors" onclick="document.getElementById('error-card').classList.add('hidden')">Dismiss</button>
+</div>
+</main>
+<!-- Footer (Shared Component) -->
+<footer class="Footer-bg Footer-shape Footer-sep Footer-layout mt-auto relative z-10">
+<div class="Footer-logo">AeroAI Planner</div>
+<div class="Footer-typography Footer-color">© 2024 AeroAI Planner. Powered by Groq + Gemini.</div>
+<div class="flex gap-6 Footer-typography">
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Privacy Policy</a>
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Terms of Service</a>
+<a class="Footer-inactive Footer-hover Footer-interaction" href="#">Support</a>
+</div>
+</footer>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const input = document.getElementById('trip-input');
+            const planBtn = document.getElementById('plan-btn');
+            const inputContainer = document.getElementById('input-container');
+            const loadingState = document.getElementById('loading-state');
+            const resultsArea = document.getElementById('results-area');
+            const errorCard = document.getElementById('error-card');
+            const chips = document.querySelectorAll('.chip-btn');
+
+            // Chip click handler
+            chips.forEach(chip => {
+                chip.addEventListener('click', () => {
+                    input.value = chip.textContent.trim();
+                });
+            });
+
+            // Simulate API Call & Stepper Animation
+            planBtn.addEventListener('click', async () => {
+                if (!input.value.trim()) {
+                    inputContainer.classList.remove('shake');
+                    void inputContainer.offsetWidth; // trigger reflow
+                    inputContainer.classList.add('shake');
+                    input.focus();
+                    return;
+                }
+
+                // Hide results/errors, show loading
+                resultsArea.classList.add('hidden');
+                errorCard.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+                
+                // Reset stepper
+                const steps = document.querySelectorAll('.step');
+                const progressBar = document.getElementById('progress-bar');
+                progressBar.style.width = '0%';
+                
+                steps.forEach((step, index) => {
+                    const icon = step.querySelector('div');
+                    if (index === 0) {
+                        step.classList.remove('opacity-50');
+                        icon.className = 'w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-[0_0_15px_rgba(45,212,191,0.5)] transition-all';
+                    } else {
+                        step.classList.add('opacity-50');
+                        icon.className = 'w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all';
+                    }
+                });
+
+                // Simulate steps progression
+                const delay = ms => new Promise(res => setTimeout(res, ms));
+                
+                try {
+                    // Step 1: Orchestrator (already active)
+                    await delay(800);
+                    
+                    // Step 2: Research
+                    progressBar.style.width = '33%';
+                    steps[1].classList.remove('opacity-50');
+                    steps[1].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-[0_0_15px_rgba(45,212,191,0.5)] transition-all';
+                    await delay(1000);
+
+                    // Step 3: Logistics
+                    progressBar.style.width = '66%';
+                    steps[2].classList.remove('opacity-50');
+                    steps[2].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-[0_0_15px_rgba(45,212,191,0.5)] transition-all';
+                    await delay(1000);
+
+                    // Step 4: Review
+                    progressBar.style.width = '100%';
+                    steps[3].classList.remove('opacity-50');
+                    steps[3].querySelector('div').className = 'w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-bold shadow-[0_0_15px_rgba(45,212,191,0.5)] transition-all';
+                    
+                    // Simulated API Call
+                    /*
+                    const response = await fetch('http://localhost:8000/plan', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: input.value })
+                    });
+                    if (!response.ok) throw new Error('API Error');
+                    const data = await response.json();
+                    */
+                    
+                    await delay(500); // Wait for final step animation
+                    
+                    // Show Results
+                    loadingState.classList.add('hidden');
+                    resultsArea.classList.remove('hidden');
+
+                    // Trigger chart animations (hacky way to re-trigger css transitions)
+                    const chartBars = document.querySelectorAll('.bg-surface-container-highest > div');
+                    chartBars.forEach(bar => {
+                        const w = bar.style.width;
+                        bar.style.width = '0%';
+                        setTimeout(() => bar.style.width = w, 100);
+                    });
+
+
+                } catch (error) {
+                    loadingState.classList.add('hidden');
+                    errorCard.classList.remove('hidden');
+                    console.error('Planning error:', error);
+                }
+            });
+        });
+    </script>
+</body></html>

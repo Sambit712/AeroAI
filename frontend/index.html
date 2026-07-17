@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AeroAI — AI Travel Planner</title>
+<meta name="description" content="Plan your perfect trip in seconds with AI-powered multi-agent itinerary planning. Powered by Groq and Gemini."/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "surface-bright": "#33394c",
+          "surface": "#0c1324",
+          "secondary-container": "#6f00be",
+          "surface-container-highest": "#2e3447",
+          "surface-container-low": "#151b2d",
+          "surface-dim": "#0c1324",
+          "surface-tint": "#3cddc7",
+          "primary-container": "#2dd4bf",
+          "on-secondary": "#490080",
+          "background": "#0c1324",
+          "error": "#ffb4ab",
+          "on-background": "#dce1fb",
+          "primary": "#57f1db",
+          "outline": "#859490",
+          "surface-variant": "#2e3447",
+          "surface-container-lowest": "#070d1f",
+          "on-surface-variant": "#bacac5",
+          "on-primary": "#003731",
+          "outline-variant": "#3c4a46",
+          "primary-fixed": "#62fae3",
+          "surface-container-high": "#23293c",
+          "secondary": "#ddb7ff",
+          "on-tertiary": "#1000a9",
+          "surface-container": "#191f31",
+          "on-surface": "#dce1fb",
+          "error-container": "#93000a",
+          "on-error-container": "#ffdad6",
+        },
+        borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+        spacing: { "gutter": "24px", "container-max": "1440px", "margin-desktop": "64px", "margin-mobile": "16px" },
+        fontFamily: { "sans": ["Inter", "system-ui", "sans-serif"] },
+        fontSize: {
+          "display-lg": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+          "title-md": ["20px", { lineHeight: "28px", fontWeight: "500" }],
+          "headline-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.01em", fontWeight: "600" }],
+          "body-md": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+          "label-sm": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "500" }],
+        }
+      }
+    }
+  }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: 'Inter', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+
+  /* Glass Panel */
+  .glass-panel {
+    background: rgba(12, 19, 36, 0.55);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Shimmer sweep on button hover */
+  .shimmer-btn { position: relative; overflow: hidden; }
+  .shimmer-btn::after {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transition: none;
+  }
+  .shimmer-btn:hover::after { animation: shimmer-sweep 0.7s ease forwards; }
+  @keyframes shimmer-sweep { 0% { left: -60%; } 100% { left: 140%; } }
+
+  /* Shake for empty input */
+  .shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97) both; }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+
+  /* Fade in slide up */
+  .fade-in { animation: fadeInUp 0.5s ease-out both; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Pulse dot for loading */
+  .pulse-dot { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.7; } 50% { transform: scale(1.3); opacity: 1; } }
+
+  /* Teal glow */
+  .teal-glow { box-shadow: 0 0 20px rgba(45, 212, 191, 0.35); }
+  .teal-glow-sm { box-shadow: 0 0 10px rgba(45, 212, 191, 0.25); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: rgba(45,212,191,0.3); border-radius: 3px; }
+
+  /* Timeline connector */
+  .timeline-line { background: linear-gradient(to bottom, rgba(45,212,191,0.6), rgba(155,92,182,0.2)); }
+
+  /* Chip hover fill */
+  .chip-btn { transition: all 0.2s ease; }
+  .chip-btn:hover { background: rgba(45,212,191,0.1); border-color: rgba(45,212,191,0.5); color: #57f1db; }
+
+  /* Day tab active */
+  .day-tab.active { border-bottom-color: #57f1db; color: #57f1db; font-weight: 600; }
+  .day-tab { border-bottom: 2px solid transparent; transition: all 0.2s ease; }
+  .day-tab:not(.active):hover { color: #dce1fb; }
+
+  /* Budget bar animation */
+  .budget-bar-fill { transition: width 1s ease-out; }
+
+  /* Error slide in */
+  .slide-in { animation: slideInRight 0.4s ease-out both; }
+  @keyframes slideInRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Itinerary text formatting */
+  .itinerary-block .day-header { color: #57f1db; font-size: 1.1rem; font-weight: 700; margin-top: 1.25rem; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+  .itinerary-block .day-header:first-child { margin-top: 0; }
+  .itinerary-block .time-label { font-weight: 600; color: #ddb7ff; }
+  .itinerary-block p { color: #bacac5; font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.35rem; }
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col relative overflow-x-hidden">
+
+<!-- WebGL Shader Background -->
+<div class="fixed inset-0 w-full h-full -z-10">
+  <canvas id="shader-canvas" style="display:block;width:100%;height:100%"></canvas>
+</div>
+<script>
+(function() {
+  const canvas = document.getElementById('shader-canvas');
+  function syncSize() {
+    const w = canvas.clientWidth || 1280, h = canvas.clientHeight || 720;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  }
+  if (typeof ResizeObserver !== 'undefined') new ResizeObserver(syncSize).observe(canvas);
+  syncSize();
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return;
+  const vs = `attribute vec2 a_position; void main() { gl_Position = vec4(a_position, 0.0, 1.0); }`;
+  const fs = `precision highp float;
+uniform float u_time; uniform vec2 u_resolution;
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+  float n = sin(uv.x * 8.0 + u_time * 0.4) * cos(uv.y * 8.0 + u_time * 0.3) * 0.5 + 0.5;
+  vec3 c1 = vec3(0.05, 0.07, 0.14);
+  vec3 c2 = vec3(0.10, 0.45, 0.42);
+  vec3 c3 = vec3(0.38, 0.18, 0.55);
+  vec3 color = mix(c1, c2, uv.y * 0.5 + n * 0.12);
+  color = mix(color, c3, uv.x * 0.4 + n * 0.08);
+  gl_FragColor = vec4(color * 0.45, 1.0);
+}`;
+  function cs(t, src) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, cs(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, cs(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog); gl.useProgram(prog);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+  const pos = gl.getAttribLocation(prog, 'a_position');
+  gl.enableVertexAttribArray(pos); gl.vertexAttribPointer(pos, 2, gl.FLOAT, false, 0, 0);
+  const uTime = gl.getUniformLocation(prog, 'u_time');
+  const uRes = gl.getUniformLocation(prog, 'u_resolution');
+  function render(t) {
+    if (typeof ResizeObserver === 'undefined') syncSize();
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    if (uTime) gl.uniform1f(uTime, t * 0.001);
+    if (uRes) gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(render);
+  }
+  render(0);
+})();
+</script>
+
+<!-- NAV -->
+<header class="glass-panel border-0 border-b border-white/10 sticky top-0 z-50 w-full px-margin-mobile md:px-margin-desktop h-[72px] flex items-center justify-between">
+  <div class="flex items-center gap-4">
+    <span class="text-2xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent tracking-tight">AeroAI</span>
+    <span class="hidden sm:inline-block bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs font-medium text-on-surface-variant">Powered by Groq + Gemini</span>
+  </div>
+  <nav class="hidden md:flex items-center gap-8 text-sm">
+    <a class="text-primary font-semibold border-b-2 border-primary pb-0.5" href="#">Explore</a>
+    <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">Trips</a>
+    <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">Concierge</a>
+  </nav>
+  <div class="flex items-center gap-4">
+    <button class="hidden sm:block text-on-surface-variant hover:text-on-surface text-sm transition-colors">Sign In</button>
+    <button class="shimmer-btn bg-gradient-to-r from-teal-500 to-purple-600 text-white px-5 py-2 rounded-full text-sm font-semibold teal-glow-sm hover:scale-105 transition-transform" onclick="document.getElementById('trip-input').focus()">Plan New Trip</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="flex-grow pt-28 pb-24 px-margin-mobile md:px-margin-desktop flex flex-col items-center relative z-10 w-full max-w-[1440px] mx-auto">
+
+  <!-- HERO -->
+  <div class="text-center mb-10 max-w-3xl fade-in">
+    <h1 class="text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70 mb-4 leading-tight">Plan Your Next Adventure with AI</h1>
+    <p class="text-on-surface-variant text-lg">Describe your dream trip, and let our intelligent agents orchestrate the perfect itinerary, budget, and logistics in seconds.</p>
+  </div>
+
+  <!-- INPUT CARD -->
+  <div class="glass-panel rounded-xl p-gutter w-full max-w-4xl fade-in" id="input-container" style="animation-delay:0.1s">
+    <label class="block text-xs uppercase tracking-widest text-primary/80 font-semibold mb-3">Describe your trip</label>
+    <textarea
+      id="trip-input"
+      class="w-full bg-surface-container/60 border border-white/10 rounded-lg p-4 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all resize-none text-base placeholder-on-surface-variant/50"
+      placeholder="e.g. Plan me a 5-day trip to Dubai for $3000. I love street food, old markets, and history. Avoid tourist traps and big crowds."
+      rows="4"
+    ></textarea>
+    <p class="text-red-400 text-sm mt-1 hidden" id="input-error">Please describe your trip first.</p>
+
+    <!-- Example chips -->
+    <div class="flex flex-wrap gap-2 mt-4 mb-5" id="chips-row">
+      <button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm text-on-surface-variant flex items-center gap-2" data-val="5 days in Tokyo, $2500 budget. Love temples and ramen, hate crowds.">
+        <span class="material-symbols-outlined text-base">flight_takeoff</span> 5 days in Tokyo
+      </button>
+      <button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm text-on-surface-variant flex items-center gap-2" data-val="Weekend in Paris, $4000. Art galleries, great food, no typical tourist lines.">
+        <span class="material-symbols-outlined text-base">account_balance</span> Weekend in Paris
+      </button>
+      <button class="chip-btn px-4 py-2 rounded-full border border-white/10 bg-white/5 text-sm text-on-surface-variant flex items-center gap-2" data-val="4 days in Dubai, $3000 budget. Love history, street food, Old Dubai. Avoid tourist traps.">
+        <span class="material-symbols-outlined text-base">mosque</span> 4 days in Dubai
+      </button>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs text-on-surface-variant/60">AI agents research, plan logistics, and review your trip. Usually under 30 seconds.</p>
+      <button id="plan-btn" class="shimmer-btn bg-gradient-to-r from-teal-500 to-purple-600 text-white px-8 py-3.5 rounded-lg font-semibold text-base flex items-center gap-2 teal-glow hover:scale-105 active:scale-95 transition-transform whitespace-nowrap">
+        <span class="material-symbols-outlined">auto_awesome</span> Generate My Itinerary →
+      </button>
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  <div class="hidden w-full max-w-4xl mt-10" id="loading-state">
+    <div class="glass-panel rounded-xl p-8 relative overflow-hidden">
+      <div class="absolute inset-0 -z-10" style="background:linear-gradient(135deg,rgba(45,212,191,0.04),rgba(155,92,182,0.04))"></div>
+      <h3 class="text-lg font-semibold text-center text-primary mb-8">AI Agents Orchestrating Your Trip...</h3>
+      <!-- Stepper -->
+      <div class="flex justify-between items-center relative mb-6">
+        <div class="absolute left-0 top-5 w-full h-1 bg-surface-container-highest rounded-full -z-10">
+          <div class="h-full bg-gradient-to-r from-teal-500 to-purple-600 rounded-full transition-all duration-700" id="progress-bar" style="width:0%"></div>
+        </div>
+        <div class="step flex flex-col items-center gap-2 z-10" data-step="1">
+          <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center font-bold teal-glow-sm transition-all step-icon">
+            <span class="material-symbols-outlined text-lg">psychology</span>
+          </div>
+          <span class="text-xs font-medium text-on-surface">Orchestrator</span>
+        </div>
+        <div class="step flex flex-col items-center gap-2 z-10 opacity-40" data-step="2">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all step-icon">
+            <span class="material-symbols-outlined text-lg">search</span>
+          </div>
+          <span class="text-xs font-medium text-on-surface-variant">Research</span>
+        </div>
+        <div class="step flex flex-col items-center gap-2 z-10 opacity-40" data-step="3">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all step-icon">
+            <span class="material-symbols-outlined text-lg">map</span>
+          </div>
+          <span class="text-xs font-medium text-on-surface-variant">Logistics</span>
+        </div>
+        <div class="step flex flex-col items-center gap-2 z-10 opacity-40" data-step="4">
+          <div class="w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all step-icon">
+            <span class="material-symbols-outlined text-lg">verified_user</span>
+          </div>
+          <span class="text-xs font-medium text-on-surface-variant">Review</span>
+        </div>
+      </div>
+      <p class="text-center text-sm text-on-surface-variant/70 italic" id="step-label">Parsing your request...</p>
+    </div>
+  </div>
+
+  <!-- RESULTS AREA -->
+  <div class="hidden w-full mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6" id="results-area">
+
+    <!-- Status Banner -->
+    <div class="lg:col-span-3 glass-panel rounded-xl px-6 py-4 flex flex-wrap items-center gap-4 fade-in" id="status-banner">
+      <span id="budget-badge" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"></span>
+      <span id="review-badge" class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold"></span>
+      <span class="flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold bg-purple-500/10 text-purple-300 border border-purple-500/20">
+        <span class="material-symbols-outlined text-base">auto_awesome</span> Generated by 5 AI Agents
+      </span>
+      <button id="new-trip-btn" class="ml-auto text-sm text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-base">refresh</span> Plan Another Trip
+      </button>
+    </div>
+
+    <!-- LEFT: Itinerary -->
+    <div class="lg:col-span-2 flex flex-col gap-6">
+      <div class="glass-panel rounded-xl p-gutter fade-in relative">
+        <button id="copy-btn" class="absolute top-5 right-5 text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 text-xs bg-white/5 px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/10">
+          <span class="material-symbols-outlined text-base">content_copy</span> Copy
+        </button>
+        <h2 class="text-xl font-semibold mb-5 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">explore</span>
+          <span id="itinerary-title">Your Itinerary</span>
+        </h2>
+        <div id="itinerary-content" class="itinerary-block text-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap"></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Budget + Review -->
+    <div class="flex flex-col gap-6">
+
+      <!-- Review Card -->
+      <div class="glass-panel rounded-xl p-gutter fade-in relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-emerald-500/15 to-transparent -z-10 rounded-bl-full"></div>
+        <div class="flex justify-between items-start mb-4">
+          <h3 class="font-semibold flex items-center gap-2">
+            <span class="material-symbols-outlined text-secondary">verified</span> Agent Review
+          </h3>
+          <span id="review-status-badge" class="px-2 py-1 rounded text-xs font-bold tracking-wider flex items-center gap-1"></span>
+        </div>
+        <p class="text-sm text-on-surface-variant italic border-l-2 border-secondary/50 pl-3 py-1" id="review-feedback-text">—</p>
+        <div class="mt-4 flex items-center gap-2 text-xs text-on-surface-variant/60">
+          <span class="material-symbols-outlined text-base">psychology</span> Reviewed by Gemini 1.5 Flash
+        </div>
+      </div>
+
+      <!-- Budget Card -->
+      <div class="glass-panel rounded-xl p-gutter fade-in">
+        <h3 class="font-semibold mb-5 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">account_balance_wallet</span> Budget Breakdown
+        </h3>
+        <!-- Stacked bar -->
+        <div class="h-4 w-full bg-surface-container-highest rounded-full overflow-hidden flex mb-5" id="budget-bar-container">
+          <div class="h-full bg-teal-500 budget-bar-fill" style="width:0%" title="Accommodation" id="bar-accommodation"></div>
+          <div class="h-full bg-purple-500 budget-bar-fill" style="width:0%" title="Transport" id="bar-transport"></div>
+          <div class="h-full bg-blue-500 budget-bar-fill" style="width:0%" title="Food" id="bar-food"></div>
+          <div class="h-full bg-amber-500 budget-bar-fill" style="width:0%" title="Activities" id="bar-activities"></div>
+          <div class="h-full bg-slate-500 budget-bar-fill" style="width:0%" title="Buffer" id="bar-buffer"></div>
+        </div>
+        <!-- Legend + Table -->
+        <div class="space-y-2.5" id="budget-table">
+          <!-- Populated dynamically -->
+        </div>
+        <!-- Total -->
+        <div class="mt-4 pt-3 border-t border-white/10 flex justify-between items-center">
+          <span class="font-bold text-sm">Total Estimate</span>
+          <span class="font-bold text-base" id="budget-total-label">—</span>
+        </div>
+        <div class="mt-2 flex items-center justify-between text-xs text-on-surface-variant/70">
+          <span>Budget limit</span>
+          <span id="budget-limit-label">—</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ERROR CARD -->
+  <div class="hidden w-full max-w-lg mt-10 glass-panel border border-red-500/30 bg-red-900/10 rounded-xl p-6 slide-in" id="error-card">
+    <div class="flex items-center gap-3 text-red-400 mb-2">
+      <span class="material-symbols-outlined">error</span>
+      <h3 class="font-semibold text-base">Planning Failed</h3>
+    </div>
+    <p class="text-sm text-on-surface-variant" id="error-msg">Unable to connect to the planning service. Please try again.</p>
+    <div class="flex gap-3 mt-4">
+      <button class="px-4 py-2 bg-surface-container rounded-md text-sm border border-white/10 hover:bg-white/5 transition-colors" onclick="resetForm()">Try Again</button>
+      <button class="px-4 py-2 text-sm text-on-surface-variant hover:text-on-surface transition-colors" onclick="document.getElementById('error-card').classList.add('hidden')">Dismiss</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="glass-panel border-0 border-t border-white/10 py-6 mt-auto relative z-10">
+  <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+    <div class="font-bold text-primary">AeroAI Planner</div>
+    <div class="text-xs text-on-surface-variant">© 2025 AeroAI Planner. Built with Groq · Gemini · Wikivoyage · Python</div>
+    <div class="flex gap-6 text-xs text-on-surface-variant">
+      <a href="#" class="hover:text-primary transition-colors">Privacy Policy</a>
+      <a href="#" class="hover:text-primary transition-colors">Terms</a>
+      <a href="#" class="hover:text-primary transition-colors">Support</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ─── Constants ───────────────────────────────────────────────────────────────
+const API_URL = 'http://localhost:8000/plan';
+
+// ─── Element References ──────────────────────────────────────────────────────
+const tripInput     = document.getElementById('trip-input');
+const planBtn       = document.getElementById('plan-btn');
+const inputError    = document.getElementById('input-error');
+const inputContainer = document.getElementById('input-container');
+const loadingState  = document.getElementById('loading-state');
+const resultsArea   = document.getElementById('results-area');
+const errorCard     = document.getElementById('error-card');
+const errorMsg      = document.getElementById('error-msg');
+const chipsRow      = document.getElementById('chips-row');
+const copyBtn       = document.getElementById('copy-btn');
+const newTripBtn    = document.getElementById('new-trip-btn');
+const stepLabel     = document.getElementById('step-label');
+const progressBar   = document.getElementById('progress-bar');
+
+const STEP_LABELS = [
+  'Parsing your request...',
+  'Researching destination & attractions...',
+  'Planning logistics & budget...',
+  'Quality review in progress...',
+];
+
+// ─── Chip Fill ───────────────────────────────────────────────────────────────
+document.querySelectorAll('.chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    tripInput.value = btn.dataset.val;
+    tripInput.focus();
+    inputError.classList.add('hidden');
+  });
+});
+
+// ─── Reset ───────────────────────────────────────────────────────────────────
+function resetForm() {
+  resultsArea.classList.add('hidden');
+  errorCard.classList.add('hidden');
+  loadingState.classList.add('hidden');
+  chipsRow.classList.remove('hidden');
+  planBtn.disabled = false;
+  planBtn.innerHTML = '<span class="material-symbols-outlined">auto_awesome</span> Generate My Itinerary →';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+newTripBtn.addEventListener('click', resetForm);
+
+// ─── Stepper ─────────────────────────────────────────────────────────────────
+function activateStep(stepIndex) {
+  const steps = document.querySelectorAll('.step');
+  steps.forEach((step, i) => {
+    const icon = step.querySelector('.step-icon');
+    if (i <= stepIndex) {
+      step.classList.remove('opacity-40');
+      icon.className = 'w-10 h-10 rounded-full bg-gradient-to-br from-teal-500 to-teal-700 text-white flex items-center justify-center font-bold teal-glow-sm transition-all step-icon';
+    } else {
+      step.classList.add('opacity-40');
+      icon.className = 'w-10 h-10 rounded-full bg-surface-container-highest text-on-surface-variant flex items-center justify-center font-bold transition-all step-icon';
+    }
+  });
+  progressBar.style.width = `${(stepIndex / 3) * 100}%`;
+  stepLabel.textContent = STEP_LABELS[stepIndex] || '';
+}
+
+// ─── Results Rendering ───────────────────────────────────────────────────────
+function renderBadge(id, text, icon, color) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<span class="material-symbols-outlined text-base">${icon}</span> ${text}`;
+  el.className = `flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold ${color}`;
+}
+
+function renderResults(data) {
+  // Status banner
+  const budgetOk = data.budget_status === 'WITHIN_BUDGET';
+  renderBadge('budget-badge',
+    budgetOk ? 'Within Budget ✓' : 'Over Budget ⚠',
+    budgetOk ? 'check_circle' : 'warning',
+    budgetOk ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+  );
+  const approved = data.review_status === 'APPROVED';
+  renderBadge('review-badge',
+    approved ? 'Review: APPROVED ✓' : 'Review: NEEDS REVISION',
+    approved ? 'verified' : 'rate_review',
+    approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'
+  );
+
+  // Itinerary
+  document.getElementById('itinerary-title').textContent = `Your Itinerary`;
+  document.getElementById('itinerary-content').textContent = data.itinerary;
+
+  // Review card
+  const rBadge = document.getElementById('review-status-badge');
+  rBadge.textContent = data.review_status;
+  rBadge.className = `px-2 py-1 rounded text-xs font-bold tracking-wider flex items-center gap-1 ${approved ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' : 'bg-yellow-500/10 text-yellow-400 border border-yellow-500/20'}`;
+  document.getElementById('review-feedback-text').textContent = data.review_feedback || '—';
+
+  // Budget
+  const total = data.budget_total || 0;
+  const limit = data.budget_limit || 1;
+  const breakdown = data.budget_breakdown || {};
+
+  document.getElementById('budget-total-label').textContent = `$${total.toFixed(0)}`;
+  document.getElementById('budget-total-label').className = `font-bold text-base ${budgetOk ? 'text-emerald-400' : 'text-amber-400'}`;
+  document.getElementById('budget-limit-label').textContent = `$${limit.toFixed(0)}`;
+
+  const categories = [
+    { key: 'accommodation_usd',       label: 'Accommodation',   bar: 'bar-accommodation', color: 'bg-teal-500',   dot: 'bg-teal-500'   },
+    { key: 'inter_city_transport_usd', label: 'Transport',      bar: 'bar-transport',     color: 'bg-purple-500', dot: 'bg-purple-500' },
+    { key: 'food_usd',                label: 'Food',            bar: 'bar-food',          color: 'bg-blue-500',   dot: 'bg-blue-500'   },
+    { key: 'activities_usd',          label: 'Activities',      bar: 'bar-activities',    color: 'bg-amber-500',  dot: 'bg-amber-500'  },
+    { key: 'buffer_usd',              label: 'Buffer',          bar: 'bar-buffer',        color: 'bg-slate-500',  dot: 'bg-slate-500'  },
+  ];
+
+  const tableEl = document.getElementById('budget-table');
+  tableEl.innerHTML = '';
+
+  setTimeout(() => {
+    categories.forEach(cat => {
+      const val = breakdown[cat.key] || 0;
+      const pct = total > 0 ? (val / total * 100) : 0;
+      document.getElementById(cat.bar).style.width = `${pct}%`;
+
+      const row = document.createElement('div');
+      row.className = 'flex justify-between items-center text-sm border-b border-white/5 pb-2';
+      row.innerHTML = `
+        <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full ${cat.dot}"></span> ${cat.label}</div>
+        <div class="font-medium">$${val.toFixed(0)}</div>
+      `;
+      tableEl.appendChild(row);
+    });
+  }, 100);
+
+  // Show results
+  loadingState.classList.add('hidden');
+  resultsArea.classList.remove('hidden');
+  setTimeout(() => resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+// ─── Copy Button ─────────────────────────────────────────────────────────────
+copyBtn.addEventListener('click', () => {
+  const text = document.getElementById('itinerary-content').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    copyBtn.innerHTML = '<span class="material-symbols-outlined text-base">check</span> Copied!';
+    copyBtn.classList.add('text-primary');
+    setTimeout(() => {
+      copyBtn.innerHTML = '<span class="material-symbols-outlined text-base">content_copy</span> Copy';
+      copyBtn.classList.remove('text-primary');
+    }, 2000);
+  });
+});
+
+// ─── Plan Button Click ────────────────────────────────────────────────────────
+planBtn.addEventListener('click', async () => {
+  const req = tripInput.value.trim();
+
+  // Validation
+  if (!req) {
+    inputContainer.classList.remove('shake');
+    void inputContainer.offsetWidth;
+    inputContainer.classList.add('shake');
+    inputError.classList.remove('hidden');
+    tripInput.focus();
+    return;
+  }
+  inputError.classList.add('hidden');
+
+  // UI state
+  resultsArea.classList.add('hidden');
+  errorCard.classList.add('hidden');
+  chipsRow.classList.add('hidden');
+  loadingState.classList.remove('hidden');
+  planBtn.disabled = true;
+  planBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">autorenew</span> Planning...';
+
+  const delay = ms => new Promise(r => setTimeout(r, ms));
+
+  try {
+    // Animate stepper while fetching
+    activateStep(0);
+
+    // Start API call
+    const fetchPromise = fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request: req })
+    });
+
+    // Advance steps visually while waiting
+    await delay(2000); activateStep(1);
+    await delay(4000); activateStep(2);
+    await delay(4000); activateStep(3);
+
+    const response = await fetchPromise;
+
+    if (!response.ok) {
+      const errText = await response.text();
+      throw new Error(`Server error (${response.status}): ${errText}`);
+    }
+
+    const data = await response.json();
+    await delay(500); // brief pause after stepper finishes
+
+    renderResults(data);
+
+  } catch (err) {
+    console.error(err);
+    loadingState.classList.add('hidden');
+    errorMsg.textContent = err.message || 'An unknown error occurred. Is the backend running?';
+    errorCard.classList.remove('hidden');
+    planBtn.disabled = false;
+    planBtn.innerHTML = '<span class="material-symbols-outlined">auto_awesome</span> Generate My Itinerary →';
+  }
+});
+
+// Dismiss shake after animation
+inputContainer.addEventListener('animationend', () => {
+  inputContainer.classList.remove('shake');
+});
+</script>
+</body>
+</html>
