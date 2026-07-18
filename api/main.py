@@ -21,8 +21,11 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
+import os
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from main import run_pipeline
@@ -60,11 +63,19 @@ class PlanResponse(BaseModel):
     review_status: str
     review_feedback: str
 
+# ── Static Frontend ───────────────────────────────────────────────────────────
+# Determine the frontend directory relative to this file's location.
+_FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "frontend")
+
+# Mount the frontend folder so assets (CSS, JS) are reachable at /static/*
+app.mount("/static", StaticFiles(directory=_FRONTEND_DIR), name="static")
+
 # ── Routes ─────────────────────────────────────────────────────────────────────
 
 @app.get("/")
-def health_check():
-    return {"status": "ok", "service": "AeroAI Travel Planner API"}
+def serve_frontend():
+    """Serve the AeroAI frontend HTML."""
+    return FileResponse(os.path.join(_FRONTEND_DIR, "index.html"))
 
 
 @app.post("/plan", response_model=PlanResponse)
