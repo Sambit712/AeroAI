@@ -1001,27 +1001,10 @@ frontend/
 
 1. Push project to **GitHub**.
 2. Go to **[railway.app](https://railway.app)** → New Project → Deploy from GitHub repo.
-3. In Railway dashboard → Variables, add:
-   - `GROQ_API_KEY`
-   - `GEMINI_API_KEY`
-4. Railway auto-detects `Procfile` and deploys. You get a URL like:
-   `https://your-app.railway.app`
-5. Test it:
-   ```bash
-   curl -X POST https://your-app.railway.app/plan \
-     -H "Content-Type: application/json" \
-     -d '{"request": "5 days in Tokyo, $2000 budget"}'
-   ```
+3. In Railway dashboard → Variables, add: `GROQ_API_KEY`, `GEMINI_API_KEY`.
+4. Railway auto-detects `Procfile` and deploys.
 
-### 7.5 Vercel Frontend Deployment
-
-1. Put the `frontend/` folder in a separate GitHub repo (or subdirectory).
-2. Go to **[vercel.com](https://vercel.com)** → New Project → Import from GitHub.
-3. Set the root directory to `frontend/`.
-4. Deploy — Vercel gives you a URL like:
-   `https://ai-travel-planner.vercel.app`
-
-### 7.6 Architecture After Phase 7
+### 7.6 Architecture After Phase 7 (Unified Deployment)
 
 ```
 User (browser)
