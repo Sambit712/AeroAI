@@ -219,12 +219,17 @@ void main() {
   <!-- INPUT CARD -->
   <div class="glass-panel rounded-xl p-gutter w-full max-w-4xl fade-in" id="input-container" style="animation-delay:0.1s">
     <label class="block text-xs uppercase tracking-widest text-primary/80 font-semibold mb-3">Describe your trip</label>
-    <textarea
-      id="trip-input"
-      class="w-full bg-surface-container/60 border border-white/10 rounded-lg p-4 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all resize-none text-base placeholder-on-surface-variant/50"
-      placeholder="e.g. Plan me a 5-day trip to Dubai for $3000. I love street food, old markets, and history. Avoid tourist traps and big crowds."
-      rows="4"
-    ></textarea>
+    <div class="relative w-full">
+      <textarea
+        id="trip-input"
+        class="w-full bg-surface-container/60 border border-white/10 rounded-lg p-4 pr-12 text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/50 transition-all resize-none text-base placeholder-on-surface-variant/50"
+        placeholder="e.g. Plan me a 5-day trip to Dubai for $3000. I love street food, old markets, and history. Avoid tourist traps and big crowds."
+        rows="4"
+      ></textarea>
+      <button id="mic-btn" class="absolute right-4 bottom-4 text-on-surface-variant hover:text-primary transition-colors focus:outline-none flex items-center justify-center w-8 h-8 rounded-full hover:bg-white/5" title="Speak to write">
+        <span class="material-symbols-outlined text-xl" id="mic-icon">mic</span>
+      </button>
+    </div>
     <p class="text-red-400 text-sm mt-1 hidden" id="input-error">Please describe your trip first.</p>
 
     <!-- Example chips -->
@@ -305,9 +310,14 @@ void main() {
     <!-- LEFT: Itinerary -->
     <div class="lg:col-span-2 flex flex-col gap-6">
       <div class="glass-panel rounded-xl p-gutter fade-in relative">
-        <button id="copy-btn" class="absolute top-5 right-5 text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 text-xs bg-white/5 px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/10">
-          <span class="material-symbols-outlined text-base">content_copy</span> Copy
-        </button>
+        <div class="absolute top-5 right-5 flex gap-2">
+          <button id="speak-btn" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 text-xs bg-white/5 px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/10" title="Listen to itinerary">
+            <span class="material-symbols-outlined text-base" id="speak-icon">volume_up</span> Speak
+          </button>
+          <button id="copy-btn" class="text-on-surface-variant hover:text-primary transition-colors flex items-center gap-1 text-xs bg-white/5 px-3 py-1.5 rounded-md border border-white/10 hover:bg-white/10">
+            <span class="material-symbols-outlined text-base">content_copy</span> Copy
+          </button>
+        </div>
         <h2 class="text-xl font-semibold mb-5 flex items-center gap-2">
           <span class="material-symbols-outlined text-primary">explore</span>
           <span id="itinerary-title">Your Itinerary</span>
@@ -430,6 +440,9 @@ document.querySelectorAll('.chip-btn').forEach(btn => {
 
 // ─── Reset ───────────────────────────────────────────────────────────────────
 function resetForm() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
   resultsArea.classList.add('hidden');
   errorCard.classList.add('hidden');
   loadingState.classList.add('hidden');
@@ -546,6 +559,9 @@ copyBtn.addEventListener('click', () => {
 
 // ─── Plan Button Click ────────────────────────────────────────────────────────
 planBtn.addEventListener('click', async () => {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
   const req = tripInput.value.trim();
 
   // Validation
@@ -610,6 +626,97 @@ planBtn.addEventListener('click', async () => {
 // Dismiss shake after animation
 inputContainer.addEventListener('animationend', () => {
   inputContainer.classList.remove('shake');
+});
+
+// ─── Speech-to-Text (STT) ────────────────────────────────────────────────────
+let recognition;
+let isRecording = false;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.lang = 'en-US';
+
+  recognition.onstart = () => {
+    isRecording = true;
+    const micIcon = document.getElementById('mic-icon');
+    micIcon.textContent = 'mic_off';
+    micIcon.classList.add('text-red-400', 'animate-pulse');
+  };
+
+  recognition.onend = () => {
+    isRecording = false;
+    const micIcon = document.getElementById('mic-icon');
+    micIcon.textContent = 'mic';
+    micIcon.classList.remove('text-red-400', 'animate-pulse');
+  };
+
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    if (tripInput.value.trim()) {
+      tripInput.value = tripInput.value.trim() + " " + transcript;
+    } else {
+      tripInput.value = transcript;
+    }
+    inputError.classList.add('hidden');
+    tripInput.focus();
+  };
+
+  recognition.onerror = (event) => {
+    console.error('Speech recognition error:', event.error);
+    isRecording = false;
+    const micIcon = document.getElementById('mic-icon');
+    micIcon.textContent = 'mic';
+    micIcon.classList.remove('text-red-400', 'animate-pulse');
+  };
+}
+
+document.getElementById('mic-btn').addEventListener('click', () => {
+  if (!recognition) {
+    alert('Speech recognition is not supported in this browser. Please try Chrome, Edge, or Safari.');
+    return;
+  }
+  if (isRecording) {
+    recognition.stop();
+  } else {
+    recognition.start();
+  }
+});
+
+// ─── Text-to-Speech (TTS) ────────────────────────────────────────────────────
+let isSpeaking = false;
+let currentUtterance = null;
+
+document.getElementById('speak-btn').addEventListener('click', () => {
+  const text = document.getElementById('itinerary-content').textContent;
+  if (!text) return;
+
+  if (isSpeaking) {
+    window.speechSynthesis.cancel();
+    isSpeaking = false;
+    document.getElementById('speak-btn').innerHTML = '<span class="material-symbols-outlined text-base" id="speak-icon">volume_up</span> Speak';
+  } else {
+    // Strip markdown formatting if any to improve speech flow
+    const cleanText = text.replace(/[*_#\-`]/g, '');
+    currentUtterance = new SpeechSynthesisUtterance(cleanText);
+    
+    currentUtterance.onend = () => {
+      isSpeaking = false;
+      document.getElementById('speak-btn').innerHTML = '<span class="material-symbols-outlined text-base" id="speak-icon">volume_up</span> Speak';
+    };
+
+    currentUtterance.onerror = (event) => {
+      console.error('Speech synthesis error:', event.error);
+      isSpeaking = false;
+      document.getElementById('speak-btn').innerHTML = '<span class="material-symbols-outlined text-base" id="speak-icon">volume_up</span> Speak';
+    };
+
+    isSpeaking = true;
+    document.getElementById('speak-btn').innerHTML = '<span class="material-symbols-outlined text-base" id="speak-icon">volume_off</span> Stop';
+    window.speechSynthesis.speak(currentUtterance);
+  }
 });
 </script>
 </body>
